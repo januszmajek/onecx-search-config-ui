@@ -42,7 +42,15 @@ export const SEARCH_CONFIG_AUTOCOMPLETE_PANEL_STYLE_CLASS = 'sc-search-config-sa
 /**
  * Stable hook for the search-header config select's panel, applied by the host through the
  * remote-owned body-level container's `data-style-id` scoping (the panel is appended to that
- * container, not to the clipping `<p-select>`). Shared so the column-group remote can adopt the
- * same container (and the same panel rule) unchanged.
+ * container, not to the clipping `<p-select>`). Shared so the column-group remote adopts the same
+ * container and the same panel layout rule (width, rows, row name, modified marker).
  */
 export const SEARCH_CONFIG_PANEL_STYLE_CLASS = 'sc-search-config-panel'
+
+/**
+ * Stable hook for the column-group config select's panel only. Applied next to
+ * `SEARCH_CONFIG_PANEL_STYLE_CLASS` (the column panel is grouped, the header panel is not), it roots
+ * the "Predefined" / "Saved" grouped option-header rule. It is reached through the same remote-owned
+ * body-level container as the shared panel (the container copies the remote's `data-style-id`).
+ */
+export const COLUMN_GROUP_PANEL_STYLE_CLASS = 'sc-search-config-column-panel'
