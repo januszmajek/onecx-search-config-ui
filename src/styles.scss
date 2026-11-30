@@ -61,11 +61,16 @@ $sc-column-host: 'ocx-column-group-selection-component:is(:scope, *)';
  *
  * Both remotes reuse the `sc-search-config-*` style hooks and the same design tokens, so their host
  * selectors are grouped into one rule. Selectors are rooted at the remote's host element (see above) —
- * never ::ng-deep, never unscoped global selectors. The option-list panel renders inside <p-select>
- * (PrimeNG's default `self` appendTo), so it is a descendant of the host element and is reached
- * through the stable panelStyleClass / styleClass hooks. Tooltips append to `body` (forced: PrimeNG
- * Tooltip only positions correctly with `body`/`target`). The dialogs are portaled outside the remote
- * element and are reached through data-style-id scoping (see the dialog rules below).
+ * never ::ng-deep, never unscoped global selectors. The header remote's option-list panel is appended to
+ * a body-level container it owns (PrimeNG `appendTo`), so it renders outside the host element and is
+ * reached through the standalone `.sc-search-config-panel` rule below (the container copies the
+ * remote's `data-style-id`, so the shell's `@scope` still reaches it); the row / row-name /
+ * modified-marker rules stay here too, because the collapsed label (the `#selectedItem` template)
+ * renders inside the host and reuses them. The column remote's panel still renders inside its host in
+ * this ticket, so its group headers keep their host-scoped styling (see the column-only rule below).
+ * Tooltips append to `body` (forced: PrimeNG Tooltip only positions correctly with `body`/`target`).
+ * The dialogs are portaled outside the remote element and are reached through data-style-id scoping
+ * (see the dialog rules below).
  */
 #{$sc-hosts} {
   .sc-search-config-group {
@@ -94,14 +99,6 @@ $sc-column-host: 'ocx-column-group-selection-component:is(:scope, *)';
   .sc-search-config-select {
     height: var(--onecx-search-config-height);
     min-width: 0;
-
-    /* PrimeNG raises a focused input-group member to `z-index: 1`, which turns the select into a
-     * stacking context and traps its (self-appended) option panel below sticky host content such as
-     * the data table header. While the panel is open the select drops that z-index, so the panel's
-     * own overlay z-index applies. */
-    &.p-select-open {
-      z-index: auto;
-    }
   }
 
   /* The float label ("Search Config" / "No search configs" / the host placeholder) stays on one line
@@ -139,29 +136,6 @@ $sc-column-host: 'ocx-column-group-selection-component:is(:scope, *)';
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  /* Config-select option list: single-line rows (ellipsis + tooltip). The panel is at least as wide
-   * as the select (PrimeNG) and at most as wide as the input group's minimum width, so a long name is
-   * cut off with an ellipsis instead of widening the panel. */
-  .sc-search-config-panel {
-    max-width: var(--onecx-search-config-width);
-
-    /* Trash affordance: PrimeNG text-danger button (red icon, light-red hover), borderless. The
-     * :root variables drive the button through these scoped PrimeNG danger-token overrides. */
-    .sc-search-config-delete {
-      flex: 0 0 auto;
-      margin: 0;
-      --p-button-text-danger-color: var(--onecx-search-config-delete-color);
-      --p-button-text-danger-hover-background: var(--onecx-search-config-delete-hover-background);
-
-      .p-button {
-        /* Keep the icon button within the row's text line, so rows with and without a trash button
-         * have the same height. */
-        padding-block: 0;
-        height: 1lh;
-      }
-    }
   }
 
   /* The joined Save As button is wrapped in a `p-inputgroupaddon`: PrimeNG zeroes the inner button's
@@ -202,6 +176,67 @@ $sc-column-host: 'ocx-column-group-selection-component:is(:scope, *)';
       text-transform: uppercase;
       font-weight: var(--p-select-option-group-font-weight);
     }
+  }
+}
+
+/*
+ * Config-select option list, reached through the shared panel style class.
+ *
+ * The header remote's panel is appended to a body-level container it owns (PrimeNG `appendTo`), so it
+ * renders outside the host element; that container copies the remote's `data-style-id`, so the shell's
+ * `@scope([data-style-id=…])` still reaches the panel through this top-level (non-`:scope`) rule — the
+ * same way the dialog rules below reach the portaled dialogs. The column remote's panel still renders
+ * inside its host in this ticket, so the same rule styles it there through the host's own scope root.
+ * The row / row-name / modified-marker rules are restated under the panel (the panel renders in the
+ * container, not the host) and kept under the host too, where the collapsed label (the `#selectedItem`
+ * template) reuses them.
+ *
+ * Single-line rows (ellipsis + tooltip): the panel is at least as wide as the select (PrimeNG) and at
+ * most as wide as the input group's minimum width, so a long name is cut off with an ellipsis instead of
+ * widening the panel.
+ */
+.sc-search-config-panel {
+  max-width: var(--onecx-search-config-width);
+
+  /* Trash affordance: PrimeNG text-danger button (red icon, light-red hover), borderless. The
+   * :root variables drive the button through these scoped PrimeNG danger-token overrides. */
+  .sc-search-config-delete {
+    flex: 0 0 auto;
+    margin: 0;
+    --p-button-text-danger-color: var(--onecx-search-config-delete-color);
+    --p-button-text-danger-hover-background: var(--onecx-search-config-delete-hover-background);
+
+    .p-button {
+      /* Keep the icon button within the row's text line, so rows with and without a trash button have
+       * the same height. */
+      padding-block: 0;
+      height: 1lh;
+    }
+  }
+
+  /* Config name row and its parts, restated under the panel so the option-list rows (rendered in the
+   * container, not the host) are styled the same as they were when the panel rendered inside the select.
+   * The collapsed label reuses these from the host-level rule above. */
+  .sc-search-config-row {
+    display: flex;
+    align-items: center;
+    /* Spacing between the config name and its delete affordance. PrimeNG select-list gap token. */
+    gap: var(--p-select-list-gap);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sc-search-config-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sc-search-config-modified-marker {
+    color: var(--onecx-search-config-modified-marker-color);
+    flex: 0 0 auto;
   }
 }
 

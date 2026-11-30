@@ -38,3 +38,11 @@ export const SEARCH_CONFIG_DIALOG_WIDTH = 'var(--onecx-search-config-dialog-widt
  * from either entry point (and reaches it even if PrimeNG is forced to append it to `body`).
  */
 export const SEARCH_CONFIG_AUTOCOMPLETE_PANEL_STYLE_CLASS = 'sc-search-config-save-as-panel'
+
+/**
+ * Stable hook for the search-header config select's panel, applied by the host through the
+ * remote-owned body-level container's `data-style-id` scoping (the panel is appended to that
+ * container, not to the clipping `<p-select>`). Shared so the column-group remote can adopt the
+ * same container (and the same panel rule) unchanged.
+ */
+export const SEARCH_CONFIG_PANEL_STYLE_CLASS = 'sc-search-config-panel'
