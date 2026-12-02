@@ -56,7 +56,8 @@ import {
   COLUMN_GROUP_SAVE_AS_BUTTON_ID,
   SEARCH_CONFIG_AUTOCOMPLETE_PANEL_STYLE_CLASS,
   SEARCH_CONFIG_DIALOG_CANCEL_BUTTON_ID,
-  SEARCH_CONFIG_DIALOG_WIDTH
+  SEARCH_CONFIG_DIALOG_WIDTH,
+  SEARCH_CONFIG_PANEL_STYLE_CLASS
 } from 'src/app/shared/constants'
 import { CreateOrEditSearchConfigDialogComponent } from 'src/app/shared/components/create-or-edit-search-config-dialog/create-or-edit-search-config-dialog.component'
 import {
@@ -2041,12 +2042,14 @@ describe('OneCXColumnGroupSelectionHarness (remote host element)', () => {
     // PrimeNG defers appending the opened panel into that container (its motion's `onBeforeEnter`, two
     // RAF frames after the open click) and `whenStable()` does not flush that, so settle for the move
     // before asserting the panel renders inside the container — not inside the remote element.
-    await waitFor(() => container!.querySelector('.sc-search-config-panel') !== null)
+    await waitFor(() => container!.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`) !== null)
     // The opened panel carries the column-only style class alongside the shared panel class (the column
-    // panel is grouped, the header panel is not) — that class is what roots the group-header rule.
-    const openedPanel = container!.querySelector('.sc-search-config-panel') as HTMLElement
+    // panel is grouped, the header panel is not) — both bound from the constants via the template's
+    // `[panelStyleClass]`; the column-only class is what roots the group-header rule.
+    const openedPanel = container!.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`) as HTMLElement
+    expect(openedPanel.classList.contains(SEARCH_CONFIG_PANEL_STYLE_CLASS)).toBe(true)
     expect(openedPanel.classList.contains(COLUMN_GROUP_PANEL_STYLE_CLASS)).toBe(true)
-    expect(host.querySelector('.sc-search-config-panel')).toBeNull()
+    expect(host.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`)).toBeNull()
   })
 
   it('should fall back to a body-level container without a style scope id when no ancestor carries one', async () => {

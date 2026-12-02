@@ -40,6 +40,7 @@ import {
   basicViewMode,
   basicViewModeType,
   SEARCH_CONFIG_AUTOCOMPLETE_PANEL_STYLE_CLASS,
+  SEARCH_CONFIG_PANEL_STYLE_CLASS,
   SEARCH_CONFIG_SAVE_AS_BUTTON_ID
 } from 'src/app/shared/constants'
 import { hasColumns, hasValues } from 'src/app/shared/search-config.utils'
@@ -98,6 +99,9 @@ export class OneCXSearchConfigComponent implements ocxRemoteComponent, ocxRemote
   saveAsIcon = PrimeIcons.SAVE
   deleteIcon = PrimeIcons.TRASH
   saveAsButtonId = SEARCH_CONFIG_SAVE_AS_BUTTON_ID
+  // The config select's panel style hook (bound as `[panelStyleClass]`), reached through the container's
+  // copied `data-style-id` (see the top-level `.sc-search-config-panel` rule in `src/styles.scss`).
+  panelStyleClass = SEARCH_CONFIG_PANEL_STYLE_CLASS
 
   /**
    * The body-level container the config select panel is appended to (see the template's `[appendTo]`),

@@ -56,6 +56,7 @@ import {
   SEARCH_CONFIG_AUTOCOMPLETE_PANEL_STYLE_CLASS,
   SEARCH_CONFIG_DIALOG_CANCEL_BUTTON_ID,
   SEARCH_CONFIG_DIALOG_WIDTH,
+  SEARCH_CONFIG_PANEL_STYLE_CLASS,
   SEARCH_CONFIG_SAVE_AS_BUTTON_ID
 } from 'src/app/shared/constants'
 import { OneCXSearchConfigComponent } from './search-config.component'
@@ -1535,9 +1536,12 @@ describe('OneCXSearchConfigHarness (remote host element)', () => {
     // PrimeNG defers appending the opened panel into that container (its motion's `onBeforeEnter`, two
     // RAF frames after the open click) and `whenStable()` does not flush that, so settle for the move
     // before asserting the panel renders inside the container — not inside the remote element.
-    await waitFor(() => container!.querySelector('.sc-search-config-panel') !== null)
-    expect(container!.querySelector('.sc-search-config-panel')).toBeTruthy()
-    expect(host.querySelector('.sc-search-config-panel')).toBeNull()
+    await waitFor(() => container!.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`) !== null)
+    // The opened panel carries the shared panel style class bound from the `SEARCH_CONFIG_PANEL_STYLE_CLASS`
+    // constant (the template's `[panelStyleClass]`), which roots the shared panel rule in `src/styles.scss`.
+    const openedPanel = container!.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`) as HTMLElement
+    expect(openedPanel.classList.contains(SEARCH_CONFIG_PANEL_STYLE_CLASS)).toBe(true)
+    expect(host.querySelector(`.${SEARCH_CONFIG_PANEL_STYLE_CLASS}`)).toBeNull()
   })
 
   it('should fall back to a body-level container without a style scope id when no ancestor carries one', async () => {

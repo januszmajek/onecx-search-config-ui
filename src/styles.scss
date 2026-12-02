@@ -56,6 +56,42 @@
 $sc-hosts: 'ocx-search-config-component:is(:scope, *), ocx-column-group-selection-component:is(:scope, *)';
 
 /*
+ * Config name row and its parts, shared by every place a config row is rendered: the option-list rows
+ * (rendered in the body-level panel container, reached through the `.sc-search-config-panel` rule) and
+ * the collapsed select label (the `#selectedItem` template, rendered inside the host). One definition,
+ * included under both roots, so a change is made once.
+ */
+@mixin sc-search-config-row {
+  /* "Modified" marker next to a config's name: same text as the name (it inherits the select's
+   * font), tinted by the app-owned modified-marker token. It sits in the option-list row and in the
+   * collapsed select label (both flex rows), so it must not shrink. */
+  .sc-search-config-modified-marker {
+    color: var(--onecx-search-config-modified-marker-color);
+    flex: 0 0 auto;
+  }
+
+  /* Config name row: a flex row so the name truncates (ellipsis + tooltip) while the marker and the
+   * delete affordance keep their width. It is reused by both the option-list row and the collapsed
+   * select label (the `#selectedItem` template), so it is defined at the host level. */
+  .sc-search-config-row {
+    display: flex;
+    align-items: center;
+    /* Spacing between the config name and its delete affordance. PrimeNG select-list gap token. */
+    gap: var(--p-select-list-gap);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sc-search-config-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/*
  * Search header and column-group remotes: the same joined config select + Save As.
  *
  * Both remotes reuse the `sc-search-config-*` style hooks and the same design tokens, so their host
@@ -107,33 +143,9 @@ $sc-hosts: 'ocx-search-config-component:is(:scope, *), ocx-column-group-selectio
     white-space: nowrap;
   }
 
-  /* "Modified" marker next to a config's name: same text as the name (it inherits the select's
-   * font), tinted by the app-owned modified-marker token. It sits in the option-list row and in the
-   * collapsed select label (both flex rows), so it must not shrink. */
-  .sc-search-config-modified-marker {
-    color: var(--onecx-search-config-modified-marker-color);
-    flex: 0 0 auto;
-  }
-
-  /* Config name row: a flex row so the name truncates (ellipsis + tooltip) while the marker and the
-   * delete affordance keep their width. It is reused by both the option-list row and the collapsed
-   * select label (the `#selectedItem` template), so it is defined at the host level. */
-  .sc-search-config-row {
-    display: flex;
-    align-items: center;
-    /* Spacing between the config name and its delete affordance. PrimeNG select-list gap token. */
-    gap: var(--p-select-list-gap);
-    min-width: 0;
-    width: 100%;
-  }
-
-  .sc-search-config-row-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  /* The config row (row, row name, modified marker) is rendered here as the collapsed select label
+   * (the `#selectedItem` template) and, separately, in the option-list panel — shared via the mixin. */
+  @include sc-search-config-row;
 
   /* The joined Save As button is wrapped in a `p-inputgroupaddon`: PrimeNG zeroes the inner button's
    * corners and the group's `--p-inputgroup-addon-border-radius` token rounds the addon's outer (end)
@@ -193,30 +205,9 @@ $sc-hosts: 'ocx-search-config-component:is(:scope, *), ocx-column-group-selectio
     }
   }
 
-  /* Config name row and its parts, restated under the panel so the option-list rows (rendered in the
-   * container, not the host) are styled the same as they were when the panel rendered inside the select.
-   * The collapsed label reuses these from the host-level rule above. */
-  .sc-search-config-row {
-    display: flex;
-    align-items: center;
-    /* Spacing between the config name and its delete affordance. PrimeNG select-list gap token. */
-    gap: var(--p-select-list-gap);
-    min-width: 0;
-    width: 100%;
-  }
-
-  .sc-search-config-row-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sc-search-config-modified-marker {
-    color: var(--onecx-search-config-modified-marker-color);
-    flex: 0 0 auto;
-  }
+  /* Config name row and its parts, included under the panel (the option-list rows render in the
+   * container, not the host) and under the host for the collapsed label — one definition via the mixin. */
+  @include sc-search-config-row;
 }
 
 /*
